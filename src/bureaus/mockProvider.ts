@@ -56,6 +56,9 @@ function buildReport(info: BureauInfo, seed: number): BureauReport {
   const rnd = mulberry32(seed);
   const score = Math.round(690 + rnd() * 140); // 690-830
   const pick = <T,>(xs: T[]) => xs[Math.floor(rnd() * xs.length)];
+  // Distinct lenders per account so the demo data looks realistic.
+  const lenderStart = Math.floor(rnd() * LENDERS.length);
+  const lender = (i: number) => LENDERS[(lenderStart + i) % LENDERS.length];
 
   const history: ScoreHistoryPoint[] = Array.from({ length: 12 }, (_, i) => ({
     month: monthsBack(11 - i),
@@ -66,7 +69,7 @@ function buildReport(info: BureauInfo, seed: number): BureauReport {
   const accounts: CreditAccount[] = [
     {
       id: `${info.id}-a1`,
-      lender: pick(LENDERS),
+      lender: lender(0),
       type: 'credit_card',
       status: 'active',
       limitOrAmount: 200_000,
@@ -76,7 +79,7 @@ function buildReport(info: BureauInfo, seed: number): BureauReport {
     },
     {
       id: `${info.id}-a2`,
-      lender: pick(LENDERS),
+      lender: lender(1),
       type: 'personal_loan',
       status: 'active',
       limitOrAmount: 500_000,
@@ -86,7 +89,7 @@ function buildReport(info: BureauInfo, seed: number): BureauReport {
     },
     {
       id: `${info.id}-a3`,
-      lender: pick(LENDERS),
+      lender: lender(2),
       type: 'auto_loan',
       status: 'closed',
       limitOrAmount: 650_000,
@@ -97,8 +100,8 @@ function buildReport(info: BureauInfo, seed: number): BureauReport {
   ];
 
   const enquiries: Enquiry[] = [
-    { lender: pick(LENDERS), date: isoDaysAgo(40), purpose: pick(PURPOSES) },
-    { lender: pick(LENDERS), date: isoDaysAgo(210), purpose: pick(PURPOSES) },
+    { lender: lender(3), date: isoDaysAgo(40), purpose: pick(PURPOSES) },
+    { lender: lender(4), date: isoDaysAgo(210), purpose: pick(PURPOSES) },
   ];
 
   const card = accounts[0];

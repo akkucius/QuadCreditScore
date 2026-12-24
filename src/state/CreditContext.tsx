@@ -18,6 +18,8 @@ interface CreditContextValue {
   startVerification: (id: BureauId) => Promise<string>;
   confirmVerification: (id: BureauId, challengeId: string, otp: string) => Promise<void>;
   revoke: (id: BureauId) => Promise<void>;
+  /** Revoke every consent and wipe identity, reports and selection from memory. */
+  eraseAll: () => Promise<void>;
   selected: BureauId;
   setSelected: (id: BureauId) => void;
 }
@@ -80,9 +82,16 @@ export function CreditProvider({ children }: { children: React.ReactNode }) {
     [patch],
   );
 
+  const eraseAll = useCallback(async () => {
+    await Promise.all(BUREAU_ORDER.map((id) => getProvider(id).revokeConsent()));
+    setStates(initial());
+    setSelected('cibil');
+    setIdentity(null);
+  }, []);
+
   const value = useMemo(
-    () => ({ identity, setIdentity, states, load, startVerification, confirmVerification, revoke, selected, setSelected }),
-    [identity, states, load, startVerification, confirmVerification, revoke, selected],
+    () => ({ identity, setIdentity, states, load, startVerification, confirmVerification, revoke, eraseAll, selected, setSelected }),
+    [identity, states, load, startVerification, confirmVerification, revoke, eraseAll, selected],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

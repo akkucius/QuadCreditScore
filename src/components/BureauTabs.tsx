@@ -1,10 +1,14 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BUREAUS, BUREAU_ORDER } from '../bureaus/registry';
 import { BureauId } from '../bureaus/types';
 import { colors } from '../theme/theme';
 import { BureauState } from '../state/CreditContext';
 
+/**
+ * Four equal-width tabs that always fit on screen (no horizontal scrolling),
+ * with the score stacked under the bureau name so narrow phones don't clip.
+ */
 export function BureauTabs({
   selected,
   onSelect,
@@ -15,7 +19,7 @@ export function BureauTabs({
   states: Record<BureauId, BureauState>;
 }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+    <View style={styles.row} accessibilityRole="tablist">
       {BUREAU_ORDER.map((id) => {
         const b = BUREAUS[id];
         const active = id === selected;
@@ -25,33 +29,40 @@ export function BureauTabs({
             key={id}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
+            accessibilityLabel={score != null ? `${b.shortName}, score ${score}` : b.shortName}
             onPress={() => onSelect(id)}
             style={[styles.tab, active && { backgroundColor: b.accent, borderColor: b.accent }]}
           >
-            <View style={[styles.dot, { backgroundColor: active ? '#fff' : b.accent }]} />
-            <Text style={[styles.label, active && { color: '#fff' }]}>{b.shortName}</Text>
-            {score != null && <Text style={[styles.score, active && { color: '#fff' }]}>{score}</Text>}
+            <View style={styles.nameRow}>
+              <View style={[styles.dot, { backgroundColor: active ? '#fff' : b.accent }]} />
+              <Text numberOfLines={1} style={[styles.label, active && { color: '#fff' }]}>
+                {b.shortName}
+              </Text>
+            </View>
+            <Text style={[styles.score, active && { color: '#fff' }]}>{score ?? '—'}</Text>
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 8, paddingHorizontal: 16 },
+  row: { flexDirection: 'row', gap: 6, paddingHorizontal: 16 },
   tab: {
-    flexDirection: 'row',
+    flex: 1,
+    minWidth: 0,
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 999,
+    gap: 2,
+    paddingHorizontal: 4,
+    paddingVertical: 8,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.card,
   },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  label: { fontSize: 14, fontWeight: '700', color: colors.ink },
-  score: { fontSize: 14, fontWeight: '600', color: colors.inkSoft },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  label: { fontSize: 12, fontWeight: '700', color: colors.ink, flexShrink: 1 },
+  score: { fontSize: 13, fontWeight: '600', color: colors.inkSoft },
 });

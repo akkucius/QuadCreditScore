@@ -8,7 +8,7 @@ import { useCredit } from '../../state/CreditContext';
 import { colors } from '../../theme/theme';
 
 export default function Settings() {
-  const { identity, setIdentity, states, revoke } = useCredit();
+  const { identity, states, revoke, eraseAll } = useCredit();
   const router = useRouter();
 
   return (
@@ -57,10 +57,7 @@ export default function Settings() {
           <Button
             title="Erase my details"
             variant="danger"
-            onPress={() => {
-              BUREAU_ORDER.forEach((id) => void getProvider(id).revokeConsent());
-              setIdentity(null);
-            }}
+            onPress={() => void eraseAll()}
           />
         </Card>
       </View>

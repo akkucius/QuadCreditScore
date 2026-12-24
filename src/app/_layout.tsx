@@ -9,7 +9,7 @@ export default function RootLayout() {
     <CreditProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(tabs)" options={{ title: 'Home' }} />
         <Stack.Screen name="onboarding" options={{ presentation: 'modal', gestureEnabled: false }} />
         <Stack.Screen
           name="verify/[bureau]"

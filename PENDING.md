@@ -42,13 +42,15 @@ never checked, not that it is believed to be fine.
 
 - [ ] **No automated tests exist.** Add unit tests for `bandFor`, the mock provider, and the consent and
       error paths, then contract tests for each real adapter.
-- [ ] **Not verified: the Accounts and Settings screens** were never opened in a browser or device. Only
-      their types were checked.
+- [x] Accounts and Settings screens checked in a desktop browser at 375x812 (2026-12-24): cards, enquiries,
+      masked PAN/mobile, Withdraw consent and Erase my details all behave. Still not checked on a device.
 - [ ] **Not verified on a device.** The app was bundled for Android and exercised in a desktop browser
       only. No emulator or phone run.
 - [x] Lint and typecheck pass (`npx @expo/agent-cli lint`, `npx tsc --noEmit`) as of this commit.
-- [ ] Equifax tab is clipped at the right edge on narrow screens (it scrolls). Tighten the tab spacing.
-- [ ] Modal back link reads "(tabs), back". Set a proper back title.
+- [x] Equifax tab clipping fixed: four equal-width tabs, no horizontal scroll (checked at 375px wide).
+- [x] Modal back link now reads "Home, back".
+- [x] "Erase my details" now also wipes reports and selection from memory (it previously left a connected
+      bureau's report in memory, which reappeared after re-onboarding).
 - [ ] Accessibility pass (screen reader order, contrast, touch target sizes).
 
 ## Product ideas, not started

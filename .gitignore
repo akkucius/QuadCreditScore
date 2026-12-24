@@ -39,3 +39,31 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# secrets and credentials (never commit)
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pfx
+*.crt
+*.cer
+google-services.json
+GoogleService-Info.plist
+credentials.json
+secrets/
+
+# build outputs
+*.apk
+*.aab
+*.ipa
+coverage/
+
+# local tooling
+.claude/settings.local.json
+.claude/launch.json
+.vscode/
+.idea/
+Thumbs.db
+*.log

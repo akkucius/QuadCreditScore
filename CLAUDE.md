@@ -10,6 +10,7 @@ A React Native (Expo Router, TypeScript) credit score app that shows four Indian
 Use Node 22.13 or newer. Follow `AGENTS.md` for Expo tooling.
 
 - Typecheck: `npx tsc --noEmit`
+- Tests: `npm test` (jest-expo; tests live in `src/**/__tests__/*.test.ts`)
 - Install packages: `npx @expo/agent-cli install <pkg>` (never plain `npm install <pkg>`)
 - Run: `npx expo start` or `npx expo start --web`
 - Demo OTP is `123456`; the demo profile fills fake details.
@@ -36,7 +37,7 @@ Use Node 22.13 or newer. Follow `AGENTS.md` for Expo tooling.
 
 ## Before saying a task is done
 
-1. `npx tsc --noEmit` passes.
+1. `npx tsc --noEmit` and `npm test` pass.
 2. For UI changes, run the app (web is fine) and look at the screen. A passing typecheck is not proof it
    renders correctly.
 3. Update `PENDING.md` if you finished or discovered a pending item.

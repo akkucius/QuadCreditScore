@@ -1,6 +1,6 @@
 # Pending work
 
-Last updated: 2026-12-24. Status of each item is stated as it actually is. "Not verified" means it was
+Last updated: 2026-12-25. Status of each item is stated as it actually is. "Not verified" means it was
 never checked, not that it is believed to be fine.
 
 ## Blocking for real data
@@ -40,8 +40,11 @@ never checked, not that it is believed to be fine.
 
 ## Quality
 
-- [ ] **No automated tests exist.** Add unit tests for `bandFor`, the mock provider, and the consent and
-      error paths, then contract tests for each real adapter.
+- [x] Unit tests added (`npm test`, jest-expo): `bandFor` boundaries, mock provider consent/OTP/expiry/revoke,
+      report shape and determinism, and the registry (36 tests). A mutation check (removing the consent
+      guard) made 5 of them fail, so they do catch regressions.
+- [ ] Still untested: React components and screens, `CreditContext` (load/verify/erase/revoke flows), and the
+      live provider stub. Add contract tests for each real adapter when it is built.
 - [x] Accounts and Settings screens checked in a desktop browser at 375x812 (2026-12-24): cards, enquiries,
       masked PAN/mobile, Withdraw consent and Erase my details all behave. Still not checked on a device.
 - [ ] **Not verified on a device.** The app was bundled for Android and exercised in a desktop browser

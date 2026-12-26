@@ -109,28 +109,22 @@ Map bureau errors onto `BureauErrorCode` (`CONSENT_REQUIRED`, `NO_RECORD`, `OTP_
 - Set timeouts, limited retries and per-user rate limits. Make verification calls idempotent.
 - Run a retention job that deletes reports when consent expires or is withdrawn.
 
-### 4. Add an HTTP provider to the app
+### 4. The app side is already built
 
-Create `src/bureaus/httpProvider.ts` implementing `CreditBureauProvider` against your backend. A sketch:
+`src/bureaus/httpProvider.ts` implements `CreditBureauProvider` against your backend, and
+`src/bureaus/contract.ts` validates every response. The exact request and response shapes are in
+[BACKEND_CONTRACT.md](BACKEND_CONTRACT.md). Build the backend to that contract.
 
-```ts
-export class HttpBureauProvider implements CreditBureauProvider {
-  readonly isLive = true;
-  constructor(readonly info: BureauInfo, private baseUrl: string, private getToken: () => Promise<string>) {}
+To switch one bureau live, set these at build time (see `.env.example`):
 
-  async requestVerification(identity: UserIdentity) {
-    return this.post(`/v1/bureaus/${this.info.id}/verification`, identity);
-  }
-  // confirmVerification, fetchReport and revokeConsent follow the same pattern.
-  // Translate HTTP errors into BureauError so the UI keeps working.
-}
+```
+EXPO_PUBLIC_QCS_API_BASE_URL=https://api.example.com
+EXPO_PUBLIC_QCS_LIVE_BUREAUS=experian
 ```
 
-Then switch that bureau over in `src/bureaus/registry.ts`:
-
-```ts
-cibil: new HttpBureauProvider(BUREAUS.cibil, API_BASE_URL, getAuthToken),
-```
+Every other bureau stays on the mock. If a bureau is switched live without a valid HTTPS backend URL it
+shows as not connected instead of falling back to demo data. A live build also needs user sign-in:
+`src/bureaus/auth.ts` is a placeholder that refuses to make requests until you implement it.
 
 The Settings screen shows **Live** instead of **Demo data** automatically, because it reads `isLive`.
 
@@ -144,7 +138,8 @@ Also, before you ship live data:
 ### 5. Test
 
 1. Run against each bureau's **sandbox** with their test consumers.
-2. Record sanitised, synthetic fixtures and write contract tests for each adapter. No tests exist yet.
+2. Record sanitised, synthetic fixtures and write contract tests for each adapter. The app-side provider and
+   validators already have unit tests (`npm test`); backend adapters need their own.
 3. Test the failure paths: wrong OTP, no record, consent expired, bureau timeout, bureau down.
 4. Complete each bureau's UAT sign-off, then a VAPT of your backend and app.
 

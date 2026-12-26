@@ -1,6 +1,6 @@
 # Pending work
 
-Last updated: 2026-12-25. Status of each item is stated as it actually is. "Not verified" means it was
+Last updated: 2026-12-26. Status of each item is stated as it actually is. "Not verified" means it was
 never checked, not that it is believed to be fine.
 
 ## Blocking for real data
@@ -8,8 +8,17 @@ never checked, not that it is believed to be fine.
 - [ ] **Sign bureau agreements** with TransUnion CIBIL, Experian, CRIF High Mark and Equifax, or with an
       authorised aggregator. See [docs/PROVIDER_INTEGRATION.md](docs/PROVIDER_INTEGRATION.md).
 - [ ] **Build the backend** that holds bureau credentials and exposes the four endpoints the app expects.
+      The contract is written down in [docs/BACKEND_CONTRACT.md](docs/BACKEND_CONTRACT.md); no backend exists.
+- [ ] **User sign-in.** `src/bureaus/auth.ts` is a placeholder that throws `NOT_CONFIGURED`, so a live build
+      makes no requests until real authentication and secure token storage exist.
 - [ ] **Write one adapter per bureau** on the backend, mapping responses to `BureauReport`.
-- [ ] **Add `HttpBureauProvider`** in the app and switch bureaus over in `src/bureaus/registry.ts`.
+- [x] App side done: `HttpBureauProvider`, response validators and build-time switches are scaffolded and
+      unit-tested against a fake `fetch`. **It has never talked to a real server**, and every bureau still runs
+      on the mock. Experian is first in line: notes in [docs/bureaus/experian.md](docs/bureaus/experian.md), all
+      to be filled in from the agreement and sandbox docs. Nothing is assumed about Experian's real API.
+- [ ] When a backend exists: run the app against it (sandbox) end to end, and adjust the contract if needed.
+- [ ] "Erase my details" clears local data but does not tell the user if a server-side revoke failed
+      (`eraseAll` returns the failed bureaus; no UI uses it yet). Add a notice or a retry.
 - [ ] **Bureau UAT and certification**, then production credentials.
 - [ ] **Equifax** is only a mock like the others. No Equifax API was found or assumed.
 

@@ -18,8 +18,12 @@ interface CreditContextValue {
   startVerification: (id: BureauId) => Promise<string>;
   confirmVerification: (id: BureauId, challengeId: string, otp: string) => Promise<void>;
   revoke: (id: BureauId) => Promise<void>;
-  /** Revoke every consent and wipe identity, reports and selection from memory. */
-  eraseAll: () => Promise<void>;
+  /**
+   * Wipe identity, reports and selection from memory, and ask every bureau to revoke consent.
+   * Local data is always cleared, even if a revoke fails. Resolves to the bureaus whose revoke failed
+   * (always empty for mock providers), so the caller can tell the user to retry or contact support.
+   */
+  eraseAll: () => Promise<BureauId[]>;
   selected: BureauId;
   setSelected: (id: BureauId) => void;
 }
@@ -76,17 +80,26 @@ export function CreditProvider({ children }: { children: React.ReactNode }) {
 
   const revoke = useCallback(
     async (id: BureauId) => {
-      await getProvider(id).revokeConsent();
-      patch(id, { status: 'needs_verification' });
+      try {
+        await getProvider(id).revokeConsent();
+        patch(id, { status: 'needs_verification' });
+      } catch (e) {
+        // Keep the user informed rather than pretending consent was withdrawn.
+        patch(id, {
+          status: 'error',
+          message: e instanceof Error ? e.message : 'Could not withdraw consent. Please try again.',
+        });
+      }
     },
     [patch],
   );
 
   const eraseAll = useCallback(async () => {
-    await Promise.all(BUREAU_ORDER.map((id) => getProvider(id).revokeConsent()));
+    const results = await Promise.allSettled(BUREAU_ORDER.map((id) => getProvider(id).revokeConsent()));
     setStates(initial());
     setSelected('cibil');
     setIdentity(null);
+    return BUREAU_ORDER.filter((_, i) => results[i].status === 'rejected');
   }, []);
 
   const value = useMemo(
